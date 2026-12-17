@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBSE Class 9 AI Quiz Bot (Code 417)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: '#0B1120',
+            slateCard: '#152036',
+            accent: '#38BDF8',
+          },
+          boxShadow: {
+            glow: '0 0 25px rgba(56, 189, 248, 0.25)',
+            'glow-lg': '0 0 40px rgba(56, 189, 248, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #0B1120;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.10) 0px, transparent 50%);
+      color: #F8FAFC;
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: rgba(21, 32, 54, 0.75);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .option-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.6);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .level-card {
+      transition: all 0.22s ease;
+    }
+    .level-card:hover {
+      transform: translateY(-3px);
+      border-color: #38BDF8;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 antialiased">
+
+  <!-- Main App Container -->
+  <div id="app" class="w-full max-w-4xl mx-auto">
+
+    <!-- ==================== HOME / START SCREEN ==================== -->
+    <section id="home-screen" class="fade-in">
+      <!-- Header Hero -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-400 text-xs sm:text-sm font-semibold mb-4 shadow-glow">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Subject Code 417 • 10 Interactive Levels • 100 Questions
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3">
+          CBSE Class 9 <span class="text-sky-400">AI Quiz Bot</span>
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+          Test your mastery of Artificial Intelligence, Ethics, Project Cycle, Neural Networks, and Python with shuffled questions and instant AI hints.
+        </p>
+
+        <!-- Student Attribution Badge -->
+        <div class="mt-4 inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs sm:text-sm font-semibold text-slate-200 shadow-lg">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Devansh Tiwari</span>
+          <span class="text-slate-500">—</span>
+          <span class="text-sky-400">Class 9 A1 | AI Student</span>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            onclick="startFullQuiz()"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-base shadow-glow hover:shadow-glow-lg transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Start Full Quiz (100 Qs)</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Level Selector Grid -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            Or Jump to a Specific Level
+          </h2>
+          <span class="text-xs text-slate-400 font-medium">10 Qs each</span>
+        </div>
+        <div id="level-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Subtle Footer -->
+      <p class="text-center text-xs text-slate-500 mt-6">
+        Created by <span class="text-slate-300 font-semibold">Devansh Tiwari</span> | Class 9 A1 • AI Student • CBSE Subject Code 417
+      </p>
+    </section>
+
+    <!-- ==================== ACTIVE QUIZ SCREEN ==================== -->
+    <section id="quiz-screen" class="hidden fade-in">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <button
+            onclick="goHome()"
+            class="p-2.5 rounded-xl glass-card hover:border-sky-400/50 text-slate-300 hover:text-white transition cursor-pointer"
+            title="Back to Home"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="level-badge" class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-extrabold text-xs tracking-wide">
+                LEVEL 1 / 10
+              </span>
+              <span id="chapter-name" class="text-xs sm:text-sm font-semibold text-sky-400 truncate max-w-[200px] sm:max-w-xs">
+                Introduction to AI
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5 font-medium">
+              Devansh Tiwari • Class 9 A1 | AI Student
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="px-4 py-1.5 rounded-xl glass-card border border-slate-700/60 text-sm font-bold text-white flex items-center gap-2">
+            <span class="text-slate-400 font-medium">Score:</span>
+            <span id="score-display" class="text-sky-400 text-base">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2.5 rounded-full bg-slate-800/80 overflow-hidden mb-5 border border-slate-700/40">
+        <div
+          id="progress-bar"
+          class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-500 ease-out rounded-full"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- Main Question Card -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <span id="question-counter" class="text-xs font-bold tracking-wider uppercase text-sky-400">
+            Question 1 of 10
+          </span>
+          <span id="mode-indicator" class="text-xs font-medium text-slate-400 px-2.5 py-0.5 rounded-full bg-slate-800/80">
+            Full Quiz Mode
+          </span>
+        </div>
+
+        <h2 id="question-text" class="text-lg sm:text-2xl font-bold text-white leading-snug mb-6">
+          Loading question...
+        </h2>
+
+        <!-- Options Grid -->
+        <div id="options-container" class="flex flex-col gap-3 mb-5">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Inline AI Hint Box -->
+        <div id="hint-box" class="hidden mb-4 p-4 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-200 text-sm flex items-start gap-3 fade-in">
+          <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <div>
+            <span class="font-bold text-amber-300">AI Hint: </span>
+            <span id="hint-text"></span>
+          </div>
+        </div>
+
+        <!-- Feedback Status Message -->
+        <div id="feedback-box" class="hidden p-3.5 rounded-xl text-sm font-semibold mb-2 text-center fade-in"></div>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="flex items-center justify-between gap-3 mt-5">
+        <button
+          id="hint-btn"
+          onclick="showHint()"
+          class="px-5 py-3 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 font-bold text-sm transition cursor-pointer flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          Get AI Hint
+        </button>
+
+        <button
+          id="next-btn"
+          onclick="nextQuestion()"
+          disabled
+          class="px-6 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm transition shadow-glow cursor-pointer flex items-center gap-2 disabled:opacity-35 disabled:cursor-not-allowed disabled:shadow-none"
+        >
+          <span>Next Question</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== RESULTS SCREEN ==================== -->
+    <section id="results-screen" class="hidden fade-in">
+      <div class="glass-card rounded-2xl p-8 sm:p-10 text-center shadow-2xl max-w-2xl mx-auto">
+        <div id="result-icon" class="w-20 h-20 mx-auto mb-5 rounded-full bg-sky-400/15 border-2 border-sky-400/40 flex items-center justify-center shadow-glow">
+          <svg class="w-10 h-10 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+
+        <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+          Quiz Complete!
+        </h2>
+        <p id="result-subtitle" class="text-slate-400 text-sm mb-6">
+          Here is how you performed
+        </p>
+
+        <!-- Score Summary Pill -->
+        <div class="inline-flex flex-col sm:flex-row items-center gap-4 px-8 py-5 rounded-2xl bg-slate-900/70 border border-slate-700/60 mb-6">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Final Score</div>
+            <div id="final-score" class="text-3xl sm:text-4xl font-extrabold text-white">0 / 10</div>
+          </div>
+          <div class="hidden sm:block w-px h-12 bg-slate-700"></div>
+        <div id="result-remark" class="text-base sm:text-lg font-semibold text-emerald-400 mb-6">
+          Excellent! CBSE AI Master.
+        </div>
+
+        <div class="mb-8 px-4 py-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50 inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300">
+          <span class="font-bold text-white">Devansh Tiwari</span>
+          <span class="text-slate-500">•</span>
+          <span class="text-sky-400 font-semibold">Class 9 A1 | AI Student</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            onclick="replayQuiz()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Play Again
+          </button>
+          <button
+            onclick="goHome()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-white font-bold text-sm transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            Choose Level
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== QUIZ DATA & LOGIC ==================== -->
+  <script>
+    // Level Metadata (10 CBSE Class 9 AI Units)
+    const LEVEL_META = {
+      1:  "Introduction to AI (Domains, Games, SDGs)",
+      2:  "AI Ethics & Responsible AI",
+      3:  "AI Project Cycle (Problem Scoping & 4Ws)",
+      4:  "Data Acquisition & Exploration",
+      5:  "Modelling & Evaluation",
+      6:  "Neural Networks",
+      7:  "Python Basics",
+      8:  "Python Operators, Conditions & Loops",
+      9:  "Python Lists & Strings",
+      10: "Employability Skills & Math for AI"
+    };
+
+    // 100 Unique CBSE Class 9 AI Questions (Subject Code 417) - 10 per level
+    const LEVELS = {
+      1: [
+        { q: "Which of these is NOT one of the three main domains of AI?", options: ["Data Science", "Computer Vision", "Natural Language Processing", "Web Hosting"], answer: "Web Hosting", hint: "The 3 domains are Data, CV, and NLP." },
+        { q: "Which AI domain deals with understanding and generating human language?", options: ["NLP", "CV", "Data Science", "Robotics"], answer: "NLP", hint: "Natural Language Processing." },
+        { q: "Which AI domain allows machines to 'see' and interpret images/videos?", options: ["Computer Vision", "NLP", "Data Science", "Cloud Computing"], answer: "Computer Vision", hint: "Used in face unlock and self-driving cars." },
+        { q: "Which AI domain focuses on collecting, analyzing, and interpreting numerical/tabular data?", options: ["Data Science", "NLP", "Computer Vision", "IoT"], answer: "Data Science", hint: "Works with rows, columns, and statistics." },
+        { q: "Rock, Paper, Scissors is a classic classroom game used to demonstrate which AI domain?", options: ["Data Science", "NLP", "Computer Vision", "Cyber Security"], answer: "Data Science", hint: "The AI learns patterns from player move history." },
+        { q: "Mystery Animal (20 Questions) is a game based on which AI domain?", options: ["NLP", "Computer Vision", "Data Science", "Hardware"], answer: "NLP", hint: "It understands voice/text questions." },
+        { q: "Emoji Scavenger Hunt is a game based on which AI domain?", options: ["Computer Vision", "NLP", "Data Science", "Networking"], answer: "Computer Vision", hint: "Uses your phone camera to find real objects." },
+        { q: "Which of these is an example of Narrow (Weak) AI?", options: ["Spam filter in email", "Human brain", "Sci-fi sentient robot", "General human intelligence"], answer: "Spam filter in email", hint: "Designed for one specific task." },
+        { q: "Smart assistants like Alexa, Siri, and Google Assistant primarily use:", options: ["NLP", "Only Paint", "Only Spreadsheets", "Only Printers"], answer: "NLP", hint: "They process spoken commands." },
+        { q: "What are the Sustainable Development Goals (SDGs) adopted by the UN?", options: ["17 global goals for a better future", "5 coding rules", "10 hardware standards", "3 Python libraries"], answer: "17 global goals for a better future", hint: "AI can help solve these goals." }
+      ],
+      2: [
+        { q: "What is 'AI Bias'?", options: ["Unfair or prejudiced results from skewed training data", "A fast CPU", "A screen color mode", "A Python error"], answer: "Unfair or prejudiced results from skewed training data", hint: "Garbage in, garbage out." },
+        { q: "Which principle states that AI should respect user privacy and personal data?", options: ["Data Privacy", "Overfitting", "Tokenization", "Looping"], answer: "Data Privacy", hint: "Protecting personal info." },
+        { q: "Why might a hiring AI unfairly reject certain candidates?", options: ["Biased historical data", "High screen brightness", "Low speaker volume", "Fast internet"], answer: "Biased historical data", hint: "It learns past human biases." },
+        { q: "What does 'AI Access' concern focus on?", options: ["Whether everyone can afford and benefit from AI", "Only keyboard speed", "File naming", "Battery charging"], answer: "Whether everyone can afford and benefit from AI", hint: "Digital divide." },
+        { q: "Which of these is an ethical concern regarding self-driving cars?", options: ["Who is responsible in case of an accident", "What color the tires are", "Music playlist", "Window tint"], answer: "Who is responsible in case of an accident", hint: "Accountability and safety." },
+        { q: "What is a 'deepfake'?", options: ["AI-manipulated fake video or audio", "A real documentary", "A software update", "A strong password"], answer: "AI-manipulated fake video or audio", hint: "Can spread misinformation." },
+        { q: "Before collecting people's photos for an AI dataset, you should get:", options: ["Informed consent", "A new monitor", "A bigger USB", "Higher volume"], answer: "Informed consent", hint: "Always ask permission." },
+        { q: "What does 'Inclusion' in AI mean?", options: ["Building AI that works fairly for diverse groups", "Excluding minorities", "Using only one language", "Removing captions"], answer: "Building AI that works fairly for diverse groups", hint: "Fairness for all." },
+        { q: "Which of these is a positive impact of AI on jobs?", options: ["Creating new roles in tech and automating boring tasks", "Deleting all schools", "Stopping electricity", "Ending all creativity"], answer: "Creating new roles in tech and automating boring tasks", hint: "New opportunities emerge." },
+        { q: "What is the 'Black Box' problem in AI?", options: ["When humans can't easily explain how AI reached a decision", "A black computer case", "A dark mode theme", "A broken cable"], answer: "When humans can't easily explain how AI reached a decision", hint: "Lack of transparency." }
+      ],
+      3: [
+        { q: "How many stages are in the standard CBSE AI Project Cycle?", options: ["5 stages", "2 stages", "10 stages", "3 stages"], answer: "5 stages", hint: "Scoping, Acquisition, Exploration, Modelling, Evaluation." },
+        { q: "What is the FIRST stage of the AI Project Cycle?", options: ["Problem Scoping", "Modelling", "Evaluation", "Data Exploration"], answer: "Problem Scoping", hint: "Clearly defining the goal." },
+        { q: "Which framework is used in Problem Scoping to understand a problem deeply?", options: ["4Ws Problem Canvas", "5G Network", "3D Matrix", "2FA Canvas"], answer: "4Ws Problem Canvas", hint: "Who, What, Where, Why." },
+        { q: "In the 4Ws Problem Canvas, what does 'WHO' refer to?", options: ["The stakeholders affected by the problem", "The programming language", "The computer brand", "The date of launch"], answer: "The stakeholders affected by the problem", hint: "People involved." },
+        { q: "In the 4Ws Problem Canvas, what does 'WHAT' ask?", options: ["What is the exact problem and its evidence?", "What is the Wi-Fi speed?", "What color is the UI?", "What font is used?"], answer: "What is the exact problem and its evidence?", hint: "Nature of the issue." },
+        { q: "In the 4Ws Problem Canvas, what does 'WHERE' focus on?", options: ["The context, situation, or location of the problem", "The Python folder", "The RAM size", "The screen ratio"], answer: "The context, situation, or location of the problem", hint: "Place/situation." },
+        { q: "In the 4Ws Problem Canvas, what does 'WHY' explain?", options: ["Why the problem is worth solving / the benefits", "Why computers use electricity", "Why Python uses indents", "Why mice have buttons"], answer: "Why the problem is worth solving / the benefits", hint: "Value of the solution." },
+        { q: "What is a 'Problem Statement Template'?", options: ["A structured summary of the 4Ws", "A Python loop", "A bar chart", "A hardware manual"], answer: "A structured summary of the 4Ws", hint: "Combines Who, What, Where, Why." },
+        { q: "People who face the problem or benefit from the solution are called:", options: ["Stakeholders", "Pixels", "Variables", "Loops"], answer: "Stakeholders", hint: "Key people involved." },
+        { q: "Which SDG relates to 'Quality Education'?", options: ["SDG 4", "SDG 1", "SDG 13", "SDG 17"], answer: "SDG 4", hint: "Goal number 4." }
+      ],
+      4: [
+        { q: "What is 'Data Acquisition'?", options: ["Collecting relevant and reliable data", "Deleting old files", "Printing reports", "Drawing flowcharts"], answer: "Collecting relevant and reliable data", hint: "Stage 2 of AI Project Cycle." },
+        { q: "Data used to teach an AI model is called:", options: ["Training Data", "Testing Data", "Junk Data", "Cache"], answer: "Training Data", hint: "Model learns from it." },
+        { q: "Data kept separate to check how well the AI performs is called:", options: ["Testing Data", "Training Data", "Backup Data", "Zip Data"], answer: "Testing Data", hint: "Used for evaluation." },
+        { q: "What are 'Data Features'?", options: ["Specific attributes or columns describing the data", "Keyboard shortcuts", "Monitor brands", "Error codes"], answer: "Specific attributes or columns describing the data", hint: "Example: age, height, temperature." },
+        { q: "Which of these is a reliable way to acquire data?", options: ["Surveys, sensors, and verified government portals", "Random rumors", "Guessing", "Fake websites"], answer: "Surveys, sensors, and verified government portals", hint: "Authentic sources." },
+        { q: "What is a 'System Map' used for?", options: ["Showing relationships and feedback loops between elements", "Checking GPS location", "Drawing logos", "Editing photos"], answer: "Showing relationships and feedback loops between elements", hint: "Uses circles and arrows (+ / -)." },
+        { q: "In a System Map, what does a '+' arrow indicate?", options: ["Direct relationship (both rise or fall together)", "Inverse relationship", "Delete element", "Stop loop"], answer: "Direct relationship (both rise or fall together)", hint: "Same direction." },
+        { q: "What is the main goal of 'Data Exploration'?", options: ["Visualizing data to spot patterns and trends", "Hiding data", "Compressing videos", "Typing faster"], answer: "Visualizing data to spot patterns and trends", hint: "Stage 3 of AI Project Cycle." },
+        { q: "Which chart is best for showing trends over time?", options: ["Line graph", "Pie chart", "Word cloud", "Flowchart"], answer: "Line graph", hint: "Connects points along a timeline." },
+        { q: "Which visual tool is great for displaying text frequency in NLP?", options: ["Word Cloud", "Bar chart", "Pie chart", "Histogram"], answer: "Word Cloud", hint: "Frequent words appear larger." }
+      ],
+      5: [
+        { q: "What are the two main approaches to AI Modelling?", options: ["Rule-Based and Learning-Based", "Fast and Slow", "Dark and Light", "Online and Offline"], answer: "Rule-Based and Learning-Based", hint: "Fixed rules vs. learning from data." },
+        { q: "In a Rule-Based approach, the relationship/rules are defined by:", options: ["The developer", "The webcam", "The keyboard", "Random chance"], answer: "The developer", hint: "Static if-else logic." },
+        { q: "What is a major drawback of a Rule-Based AI model?", options: ["It does not learn or adapt on its own", "It uses too much Python", "It is too smart", "It needs dark mode"], answer: "It does not learn or adapt on its own", hint: "Rules are static." },
+        { q: "In a Learning-Based approach, the machine learns from:", options: ["Data", "Only comments", "Wallpaper", "Speakers"], answer: "Data", hint: "Adapts to new patterns." },
+        { q: "Which type of ML uses LABELED data?", options: ["Supervised Learning", "Unsupervised Learning", "Reinforcement Learning", "Static Learning"], answer: "Supervised Learning", hint: "Acts like a teacher with answer keys." },
+        { q: "Which type of ML uses UNLABELED data to find clusters?", options: ["Unsupervised Learning", "Supervised Learning", "Rule-Based", "Linear Search"], answer: "Unsupervised Learning", hint: "Finds hidden patterns itself." },
+        { q: "Predicting whether an email is 'Spam' or 'Not Spam' is an example of:", options: ["Classification", "Regression", "Clustering", "Tokenization"], answer: "Classification", hint: "Discrete categories." },
+        { q: "Predicting tomorrow's exact temperature (e.g., 32.5°C) is an example of:", options: ["Regression", "Classification", "Clustering", "Stemming"], answer: "Regression", hint: "Continuous numerical value." },
+        { q: "What is a 'Decision Tree'?", options: ["A tree-structured flowchart of rules used to classify/predict", "A type of cable", "A real plant", "A database file"], answer: "A tree-structured flowchart of rules used to classify/predict", hint: "Starts at a root node and branches." },
+        { q: "What is the FINAL stage of the AI Project Cycle?", options: ["Evaluation", "Problem Scoping", "Data Acquisition", "Data Exploration"], answer: "Evaluation", hint: "Testing reliability and accuracy." }
+      ],
+      6: [
+        { q: "What are Artificial Neural Networks (ANN) inspired by?", options: ["The human brain", "A computer mouse", "A calculator", "A printer"], answer: "The human brain", hint: "Biological neurons." },
+        { q: "What is the first layer of a Neural Network called?", options: ["Input Layer", "Hidden Layer", "Output Layer", "Top Layer"], answer: "Input Layer", hint: "Receives raw data." },
+        { q: "Where does most of the processing happen inside a Neural Network?", options: ["Hidden Layer(s)", "Input Layer", "Output Layer", "Monitor"], answer: "Hidden Layer(s)", hint: "Layers in the middle." },
+        { q: "What is the final layer of a Neural Network called?", options: ["Output Layer", "Input Layer", "Hidden Layer", "Middle Layer"], answer: "Output Layer", hint: "Gives the final prediction." },
+        { q: "Does the Input Layer perform any heavy mathematical processing?", options: ["No, it only acquires and passes data", "Yes, all of it", "Only on Sundays", "Only for audio"], answer: "No, it only acquires and passes data", hint: "Just receives input." },
+        { q: "What is each tiny computing unit inside a neural network called?", options: ["Node (or Perceptron/Neuron)", "Pixel", "Byte", "Bit"], answer: "Node (or Perceptron/Neuron)", hint: "Connected in layers." },
+        { q: "Why do Neural Networks work better with large datasets?", options: ["They extract complex patterns automatically", "They delete data", "They need less electricity", "They run without code"], answer: "They extract complex patterns automatically", hint: "Performance scales with data." },
+        { q: "Deep Learning refers to neural networks with:", options: ["Many hidden layers", "No input layer", "Only 1 node", "Zero data"], answer: "Many hidden layers", hint: "'Deep' = multiple layers." },
+        { q: "Which of these is a real-world use of Neural Networks?", options: ["Handwriting and facial recognition", "Sharpening a pencil", "Boiling water", "Folding paper"], answer: "Handwriting and facial recognition", hint: "Complex pattern matching." },
+        { q: "In a neural network, connections between nodes have adjustable values called:", options: ["Weights", "Fonts", "Colors", "Margins"], answer: "Weights", hint: "Tuned during training." }
+      ],
+      7: [
+        { q: "Who developed the Python programming language?", options: ["Guido van Rossum", "James Gosling", "Dennis Ritchie", "Bill Gates"], answer: "Guido van Rossum", hint: "Released in 1991." },
+        { q: "Which of these is a valid variable name in Python?", options: ["student_score", "1student", "student score", "class"], answer: "student_score", hint: "No spaces, can't start with a digit or be a keyword." },
+        { q: "Which function displays output on the screen in Python?", options: ["print()", "show()", "display()", "write()"], answer: "print()", hint: "Most common Python function." },
+        { q: "Which function reads user input from the keyboard in Python?", options: ["input()", "read()", "scan()", "get()"], answer: "input()", hint: "Always returns a string." },
+        { q: "What is the data type of 5.5 in Python?", options: ["float", "int", "str", "bool"], answer: "float", hint: "Decimal number." },
+        { q: "What is the data type of 'Hello' in Python?", options: ["str", "int", "float", "bool"], answer: "str", hint: "Short for string." },
+        { q: "What symbol starts a single-line comment in Python?", options: ["#", "//", "/*", "--"], answer: "#", hint: "Hash symbol." },
+        { q: "How does Python group blocks of code (like inside if or for)?", options: ["Indentation (spaces/tabs)", "Curly braces { }", "Square brackets [ ]", "Semicolons ;"], answer: "Indentation (spaces/tabs)", hint: "Leading spaces matter!" },
+        { q: "What does 10 // 3 evaluate to in Python?", options: ["3", "3.33", "1", "30"], answer: "3", hint: "Floor division (integer part only)." },
+        { q: "What does 10 % 3 evaluate to in Python?", options: ["1", "3", "3.33", "0"], answer: "1", hint: "Modulus (remainder)." }
+      ],
+      8: [
+        { q: "Which operator checks equality between two values in Python?", options: ["==", "=", "!=", "<>"], answer: "==", hint: "Double equals sign." },
+        { q: "Which operator checks 'not equal to' in Python?", options: ["!=", "==", "<>", "><"], answer: "!=", hint: "Exclamation + equals." },
+        { q: "Which keyword is used for 'else if' in Python?", options: ["elif", "elseif", "else if", "otherwise"], answer: "elif", hint: "Shortened form of else if." },
+        { q: "Which loop is best when you know how many times to repeat?", options: ["for loop", "while loop", "if statement", "def block"], answer: "for loop", hint: "Often used with range()." },
+        { q: "Which loop repeats as long as a condition stays True?", options: ["while loop", "for loop", "else block", "import"], answer: "while loop", hint: "Checks condition each time." },
+        { q: "What numbers does range(3) generate?", options: ["0, 1, 2", "1, 2, 3", "0, 1, 2, 3", "1, 2"], answer: "0, 1, 2", hint: "Starts at 0, stops before 3." },
+        { q: "Which keyword immediately stops and exits a loop?", options: ["break", "continue", "pass", "stop"], answer: "break", hint: "Breaks out of the loop." },
+        { q: "Which logical operator returns True if BOTH conditions are True?", options: ["and", "or", "not", "xor"], answer: "and", hint: "Requires both." },
+        { q: "Which logical operator reverses a Boolean value?", options: ["not", "and", "or", "in"], answer: "not", hint: "not True == False." },
+        { q: "What does 2 ** 3 equal in Python?", options: ["8", "6", "5", "9"], answer: "8", hint: "Exponentiation (2 cubed)." }
+      ],
+      9: [
+        { q: "How do you create a list in Python?", options: ["Square brackets [ ]", "Curly braces { }", "Parentheses ( )", "Angle brackets < >"], answer: "Square brackets [ ]", hint: "Example: [1, 2, 3]." },
+        { q: "What is the index of the FIRST element in a Python list?", options: ["0", "1", "-1", "2"], answer: "0", hint: "Zero-based indexing." },
+        { q: "What does index -1 access in a Python list?", options: ["The last element", "The first element", "An error", "The middle element"], answer: "The last element", hint: "Counts backwards from the end." },
+        { q: "Which method adds a single item to the end of a list?", options: ["append()", "add()", "insert()", "push()"], answer: "append()", hint: "Adds at the end." },
+        { q: "Which function returns the total number of items in a list or string?", options: ["len()", "size()", "count()", "length()"], answer: "len()", hint: "Short for length." },
+        { q: "What does 'ai'.upper() return?", options: ["'AI'", "'ai'", "'Ai'", "Error"], answer: "'AI'", hint: "Converts to uppercase." },
+        { q: "What does 'Hello' + 'World' produce?", options: ["'HelloWorld'", "'Hello World'", "Error", "'HW'"], answer: "'HelloWorld'", hint: "String concatenation." },
+        { q: "Which method removes a specific value from a Python list?", options: ["remove()", "delete()", "erase()", "clear()"], answer: "remove()", hint: "Deletes first matching value." },
+        { q: "Which method sorts a list in ascending order in place?", options: ["sort()", "order()", "arrange()", "align()"], answer: "sort()", hint: "Modifies the list directly." },
+        { q: "Which keyword checks if an item exists inside a list?", options: ["in", "exists", "has", "find"], answer: "in", hint: "Example: 3 in [1, 2, 3]." }
+      ],
+      10: [
+        { q: "Which of these is a key communication skill (Part A)?", options: ["Active listening", "Interrupting speakers", "Ignoring feedback", "Mumbling"], answer: "Active listening", hint: "Paying full attention." },
+        { q: "Which of these is part of the 7 Cs of effective communication?", options: ["Clarity", "Confusion", "Complexity", "Carelessness"], answer: "Clarity", hint: "Clear, concise, concrete..." },
+        { q: "What is 'self-management'?", options: ["Managing emotions, time, and goals effectively", "Controlling other people's PCs", "Deleting folders", "Skipping homework"], answer: "Managing emotions, time, and goals effectively", hint: "Self-discipline and focus." },
+        { q: "What does 'ICT' stand for?", options: ["Information and Communication Technology", "Internet Code Tool", "Input Control Terminal", "Internal CPU Test"], answer: "Information and Communication Technology", hint: "Core employability skill unit." },
+        { q: "What is an 'entrepreneur'?", options: ["Someone who starts and manages a business with innovation", "A computer virus", "A file type", "A Python keyword"], answer: "Someone who starts and manages a business with innovation", hint: "Risk-taker and problem-solver." },
+        { q: "What are 'Green Skills' focused on?", options: ["Sustainable, eco-friendly practices", "Painting walls green", "Using green fonts", "Gaming faster"], answer: "Sustainable, eco-friendly practices", hint: "Protecting the environment." },
+        { q: "Which math concept measures the likelihood of an event occurring?", options: ["Probability", "Geometry", "Algebra", "Trigonometry"], answer: "Probability", hint: "Ranges from 0 to 1." },
+        { q: "What is the probability of flipping a Heads on a fair coin?", options: ["0.5 (or 1/2)", "1", "0", "2"], answer: "0.5 (or 1/2)", hint: "1 favorable out of 2 outcomes." },
+        { q: "Which branch of math deals with collecting, organizing, and summarizing data?", options: ["Statistics", "Geometry", "Calculus", "Mensuration"], answer: "Statistics", hint: "Mean, median, mode." },
+        { q: "In Python, which library is commonly used for building simple desktop GUIs?", options: ["tkinter", "random", "math", "time"], answer: "tkinter", hint: "Built right into Python." }
+      ]
+    };
+
+    // App State
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let currentOptions = [];
+    let quizMode = 'full'; // 'full' or 'level'
+    let selectedLevel = null;
+
+    // DOM Elements
+    const homeScreen = document.getElementById('home-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const levelGrid = document.getElementById('level-grid');
+
+    const levelBadge = document.getElementById('level-badge');
+    const chapterName = document.getElementById('chapter-name');
+    const scoreDisplay = document.getElementById('score-display');
+    const progressBar = document.getElementById('progress-bar');
+    const questionCounter = document.getElementById('question-counter');
+    const modeIndicator = document.getElementById('mode-indicator');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const hintBox = document.getElementById('hint-box');
+    const hintText = document.getElementById('hint-text');
+    const feedbackBox = document.getElementById('feedback-box');
+    const hintBtn = document.getElementById('hint-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    // Fisher-Yates Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Build Level Selector Grid on Home Screen
+    function renderLevelGrid() {
+      levelGrid.innerHTML = '';
+      for (let lvl = 1; lvl <= 10; lvl++) {
+        const btn = document.createElement('button');
+        btn.onclick = () => startLevel(lvl);
+        btn.className = 'level-card w-full text-left p-4 rounded-xl bg-slate-900/60 border border-slate-700/60 flex items-center gap-4 cursor-pointer';
+        btn.innerHTML = `
+          <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 font-extrabold text-sm flex items-center justify-center shrink-0">
+            L${lvl}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Level ${lvl}</div>
+            <div class="text-sm font-semibold text-white truncate">${LEVEL_META[lvl]}</div>
+          </div>
+          <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        `;
+        levelGrid.appendChild(btn);
+      }
+    }
+
+    // Start Full Quiz (All 100 Questions, shuffled inside each level)
+    function startFullQuiz() {
+      quizMode = 'full';
+      selectedLevel = null;
+      activeQuestions = [];
+      for (let lvl = 1; lvl <= 10; lvl++) {
+        const shuffled = shuffleArray(LEVELS[lvl]);
+        shuffled.forEach(item => {
+          activeQuestions.push({ ...item, level: lvl });
+        });
+      }
+      beginSession('Full Quiz Mode');
+    }
+
+    // Start a Specific Level (10 shuffled questions)
+    function startLevel(lvl) {
+      quizMode = 'level';
+      selectedLevel = lvl;
+      activeQuestions = shuffleArray(LEVELS[lvl]).map(item => ({ ...item, level: lvl }));
+      beginSession(`Level ${lvl} Practice`);
+    }
+
+    function beginSession(modeLabel) {
+      currentIndex = 0;
+      score = 0;
+      scoreDisplay.textContent = '0';
+      modeIndicator.textContent = modeLabel;
+
+      homeScreen.classList.add('hidden');
+      resultsScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      answered = false;
+      const qData = activeQuestions[currentIndex];
+
+      // Update header & progress
+      levelBadge.textContent = `LEVEL ${qData.level} / 10`;
+      chapterName.textContent = LEVEL_META[qData.level];
+      questionCounter.textContent = `Question ${currentIndex + 1} of ${activeQuestions.length}`;
+      const pct = (currentIndex / activeQuestions.length) * 100;
+      progressBar.style.width = `${pct}%`;
+
+      // Question text
+      questionText.textContent = qData.q;
+
+      // Reset hint & feedback
+      hintBox.classList.add('hidden');
+      hintBtn.disabled = false;
+      feedbackBox.classList.add('hidden');
+      nextBtn.disabled = true;
+      nextBtn.querySelector('span').textContent =
+        currentIndex === activeQuestions.length - 1 ? 'See Results' : 'Next Question';
+
+      // Shuffle options
+      currentOptions = shuffleArray(qData.options);
+      optionsContainer.innerHTML = '';
+
+      currentOptions.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className =
+          'option-btn w-full text-left px-4 sm:px-5 py-3.5 rounded-xl bg-slate-800/70 border border-slate-700/70 text-slate-100 font-medium text-sm sm:text-base flex items-center gap-3.5 cursor-pointer';
+        btn.onclick = () => selectAnswer(idx);
+
+        const letter = String.fromCharCode(65 + idx);
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-slate-900/80 border border-slate-600/60 text-sky-400 font-bold text-xs flex items-center justify-center shrink-0">
+            ${letter}
+          </span>
+          <span class="flex-1">${optText}</span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIdx) {
+      if (answered) return;
+      answered = true;
+
+      const qData = activeQuestions[currentIndex];
+      const chosen = currentOptions[selectedIdx];
+      const correct = qData.answer;
+      const buttons = optionsContainer.querySelectorAll('button');
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer');
+        const text = currentOptions[idx];
+
+        if (text === correct) {
+          btn.classList.remove('bg-slate-800/70', 'border-slate-700/70', 'text-slate-100');
+          btn.classList.add('bg-emerald-500/20', 'border-emerald-400', 'text-emerald-200');
+        } else if (idx === selectedIdx && chosen !== correct) {
+          btn.classList.remove('bg-slate-800/70', 'border-slate-700/70', 'text-slate-100');
+          btn.classList.add('bg-rose-500/20', 'border-rose-400', 'text-rose-200');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      feedbackBox.classList.remove('hidden', 'bg-emerald-500/15', 'border-emerald-400/40', 'text-emerald-300', 'bg-rose-500/15', 'border-rose-400/40', 'text-rose-300', 'border');
+
+      if (chosen === correct) {
+        score++;
+        scoreDisplay.textContent = score;
+        feedbackBox.textContent = '✓ Correct! Great job.';
+        feedbackBox.classList.add('bg-emerald-500/15', 'border', 'border-emerald-400/40', 'text-emerald-300');
+      } else {
+        feedbackBox.textContent = `✕ Wrong! Correct answer: ${correct}`;
+        feedbackBox.classList.add('bg-rose-500/15', 'border', 'border-rose-400/40', 'text-rose-300');
+      }
+
+      hintBtn.disabled = true;
+      nextBtn.disabled = false;
+    }
+
+    function showHint() {
+      const qData = activeQuestions[currentIndex];
+      hintText.textContent = qData.hint;
+      hintBox.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < activeQuestions.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      progressBar.style.width = '100%';
+      quizScreen.classList.add('hidden');
+      resultsScreen.classList.remove('hidden');
+
+      const total = activeQuestions.length;
+      const percent = Math.round((score / total) * 100);
+
+      document.getElementById('final-score').textContent = `${score} / ${total}`;
+      document.getElementById('final-percent').textContent = `${percent}%`;
+      document.getElementById('result-title').textContent =
+        quizMode === 'level' ? `Level ${selectedLevel} Complete!` : 'Full Quiz Complete!';
+      document.getElementById('result-subtitle').textContent =
+        quizMode === 'level' ? LEVEL_META[selectedLevel] : 'CBSE Class 9 AI (Subject Code 417)';
+
+      const remarkEl = document.getElementById('result-remark');
+      if (percent >= 80) {
+        remarkEl.textContent = 'Excellent! CBSE AI Master.';
+        remarkEl.className = 'text-base sm:text-lg font-semibold text-emerald-400 mb-8';
+      } else if (percent >= 50) {
+        remarkEl.textContent = 'Good job! Keep revising.';
+        remarkEl.className = 'text-base sm:text-lg font-semibold text-amber-300 mb-8';
+      } else {
+        remarkEl.textContent = 'Nice try! Play again to boost your score.';
+        remarkEl.className = 'text-base sm:text-lg font-semibold text-rose-400 mb-8';
+      }
+    }
+
+    function replayQuiz() {
+      if (quizMode === 'level' && selectedLevel !== null) {
+        startLevel(selectedLevel);
+      } else {
+        startFullQuiz();
+      }
+    }
+
+    function goHome() {
+      quizScreen.classList.add('hidden');
+      resultsScreen.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
+    }
+
+    // Initialize
+    renderLevelGrid();
+  </script>
+</body>
+</html>
